@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>マチデル記事 | AMANEK machi FAVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        .article-page { max-width: 760px; margin: 0 auto; padding: 24px 16px 72px; }
+        .article-back { display: inline-block; font-size: 0.85rem; color: var(--text-secondary); text-decoration: none; margin-bottom: 18px; }
+        .article-back:hover { color: var(--primary); }
+        .article-hero { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: block; margin-bottom: 24px; }
+        .article-meta { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.04em; margin-bottom: 8px; }
+        .article-h1 { font-size: 1.6rem; line-height: 1.45; font-weight: 700; margin-bottom: 8px; }
+        .article-spot { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px; }
+        .article-lead { font-size: 1.02rem; line-height: 1.9; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+        .article-section { margin-top: 28px; }
+        .article-section h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; padding-left: 12px; border-left: 3px solid var(--primary); }
+        .article-section p { font-size: 0.96rem; line-height: 1.95; white-space: pre-wrap; color: var(--text-primary); }
+        .article-front {
+            margin-top: 36px; padding: 20px 22px; background: var(--accent-soft);
+            border-radius: var(--radius-md); font-size: 1rem; line-height: 1.8;
+        }
+        .article-front b { display: block; font-size: 0.75rem; color: var(--text-secondary); letter-spacing: 0.08em; margin-bottom: 6px; }
+        .article-link {
+            display: inline-block; margin-top: 28px; padding: 12px 22px; border-radius: 999px;
+            background: var(--primary); color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: 600;
+        }
+        .article-link:hover { background: #000; }
+        .article-msg { text-align: center; color: var(--text-muted); padding: 64px 0; }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><img src="assets/logo.jpg" alt="AMANEK machi FAVE" /></span>
+                <span class="logo-text">AMANEK machi FAVE</span>
+            </a>
+            <nav class="header-nav">
+                <a href="index.html" class="nav-link">カード一覧</a>
+                <a href="reports.html" class="nav-link active">マチデル記事一覧</a>
+                <a href="map.html" class="nav-link">地図で見る</a>
+            </nav>
+            <button class="hamburger" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-nav" id="mobileNav">
+            <a href="index.html" class="nav-link">カード一覧</a>
+            <a href="reports.html" class="nav-link active">マチデル記事一覧</a>
+            <a href="map.html" class="nav-link">地図で見る</a>
+        </div>
+    </header>
+
+    <main class="article-page">
+        <a class="article-back" href="reports.html">← マチデル記事一覧へ</a>
+        <article id="article"><p class="article-msg">読み込み中…</p></article>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin/supabase-config.js"></script>
+    <script src="article-app.js"></script>
+</body>
+
+</html>
