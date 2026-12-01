@@ -72,10 +72,15 @@ function buildMarkerHtml(cat) {
 
 async function loadCardsOnMap() {
     // Leaflet 初期化（ズームコントロールは右下に再配置）
+    // 表示範囲を日本周辺に限定（海外のスポットは現状なし）
+    const JAPAN_BOUNDS = L.latLngBounds([20.0, 122.0], [46.5, 154.0]);
     const map = L.map('map', {
         zoomControl: false,
         attributionControl: true,
-    }).setView([35.6812, 139.7671], 5);
+        maxBounds: JAPAN_BOUNDS,
+        maxBoundsViscosity: 1.0,
+        minZoom: 5,
+    }).setView([37.5, 137.5], 5);
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
