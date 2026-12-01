@@ -157,6 +157,9 @@
             background: var(--bg-soft) !important;
         }
 
+        /* 地図タイルをモノトーンに */
+        .machica-tiles { filter: grayscale(1) contrast(0.9) brightness(1.05); }
+
         /* タイル attribution */
         .leaflet-control-attribution {
             font-size: 0.65rem !important;
@@ -176,6 +179,7 @@
             </a>
             <nav class="header-nav">
                 <a href="index.html" class="nav-link">カード一覧</a>
+                <a href="reports.html" class="nav-link">マチデル記事一覧</a>
                 <a href="map.html" class="nav-link active">地図で見る</a>
             </nav>
             <button class="hamburger" id="hamburgerBtn" aria-label="メニューを開く">
@@ -184,6 +188,7 @@
         </div>
         <div class="mobile-nav" id="mobileNav">
             <a href="index.html" class="nav-link">カード一覧</a>
+                <a href="reports.html" class="nav-link">マチデル記事一覧</a>
             <a href="map.html" class="nav-link active">地図で見る</a>
         </div>
     </header>
