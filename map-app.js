@@ -1,6 +1,14 @@
 // 公開サイトアクセス時に管理画面のセッションをリセットし、毎回パスワードを求めるようにする
 sessionStorage.removeItem('machica_admin_logged_in');
 
+// Supabase が停止・遅延していても地図だけは表示できるよう、DB 呼び出しにタイムアウトを付ける
+function withTimeout(promise, ms = 6000) {
+    return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+    ]);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
     // モバイルメニューのトグル（index.htmlと同様）
     const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -21,8 +29,8 @@ async function getCategoryMapById() {
     let deletedIds = [];
     try {
         if (typeof machicaDB !== 'undefined') {
-            customCats = await machicaDB.getAll('categories');
-            const settings = await machicaDB.getAll('settings');
+            customCats = await withTimeout(machicaDB.getAll('categories'));
+            const settings = await withTimeout(machicaDB.getAll('settings'));
             deletedIds = settings.find(s => s.id === 'deleted_category_ids')?.value || [];
         }
     } catch (e) { /* noop */ }
@@ -63,9 +71,25 @@ function buildMarkerHtml(cat) {
 }
 
 async function loadCardsOnMap() {
+    // Leaflet 初期化（ズームコントロールは右下に再配置）
+    const map = L.map('map', {
+        zoomControl: false,
+        attributionControl: true,
+    }).setView([35.6812, 139.7671], 5);
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    // OpenStreetMap 標準タイル（CARTO は API キー必須になったため切り替え）
+    // モノトーンの見た目は map.html の CSS (.machica-tiles) でグレースケール化して維持
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        className: 'machica-tiles',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
     // migration check (just in case)
     if (typeof migrateLocalStorageToIndexedDB === 'function') {
-        await migrateLocalStorageToIndexedDB();
+        try { await withTimeout(migrateLocalStorageToIndexedDB()); } catch (e) { console.warn('migration skipped', e); }
     }
 
     // IndexedDB（実体は Supabase）からカスタムカードと設定情報を取得
@@ -73,8 +97,8 @@ async function loadCardsOnMap() {
     let deletedIds = [];
     try {
         if (typeof machicaDB !== 'undefined') {
-            customCards = await machicaDB.getAll('cards');
-            const settings = await machicaDB.getAll('settings');
+            customCards = await withTimeout(machicaDB.getAll('cards'));
+            const settings = await withTimeout(machicaDB.getAll('settings'));
             deletedIds = settings.find(s => s.id === 'deleted_card_ids')?.value || [];
         }
     } catch (e) {
@@ -93,26 +117,6 @@ async function loadCardsOnMap() {
 
     // カテゴリ参照
     const catMap = await getCategoryMapById();
-
-    // Leaflet 初期化（ズームコントロールは右下に再配置）
-    const map = L.map('map', {
-        zoomControl: false,
-        attributionControl: true,
-    }).setView([35.6812, 139.7671], 5);
-
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    // CartoDB Positron — 上品なライトモノトーン
-    L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-        {
-            maxZoom: 20,
-            attribution:
-                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' +
-                'contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            subdomains: 'abcd',
-        }
-    ).addTo(map);
 
     const bounds = L.latLngBounds();
     let markerCount = 0;
