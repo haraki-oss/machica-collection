@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>マチデルレポート | machica Admin</title>
+    <link rel="stylesheet" href="admin.css" />
+    <script src="auth.js"></script>
+</head>
+
+<body>
+
+    <!-- サイドバー -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-logo">
+            <span>🗾</span>
+            <span>machica</span>
+            <span style="font-size:0.7rem;font-weight:500;color:#A1A3A0;margin-left:auto;">Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="sidebar-section-label">メニュー</p>
+            <a href="index.html" class="sidebar-link">📊 ダッシュボード</a>
+            <a href="cards.html" class="sidebar-link">🃏 カード管理</a>
+            <a href="cards-new.html" class="sidebar-link">➕ カード登録</a>
+            <a href="cards-scan.html" class="sidebar-link" style="display:none;">📷 スキャン登録</a><a href="categories.html" class="sidebar-link">🏷️ カテゴリー管理</a>
+            <a href="tags.html" class="sidebar-link">🔖 タグ管理</a>
+            <a href="areas.html" class="sidebar-link">🌐 エリア管理</a>
+            <a href="reports.html" class="sidebar-link active">📝 マチデルレポート</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="../index.html">🌐 公開サイトを見る</a>
+        </div>
+    </aside>
+
+    <!-- コンテンツ -->
+    <div class="admin-content">
+        <header class="admin-topbar">
+            <span class="topbar-title">マチデルレポート</span>
+        </header>
+
+        <main class="admin-main">
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1>マチデルレポート</h1>
+                    <p>スタッフの訪問レポートを登録・編集できます。「公開」にしたレポートは公開サイトの「マチデル記事一覧」に記事として表示されます。</p>
+                </div>
+                <button class="btn-primary" id="newReportBtn">➕ 新規レポート</button>
+            </div>
+
+            <div class="form-card" style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="form-group" style="margin-bottom:0;min-width:220px;">
+                    <label class="form-label" for="filterFacility">所属施設</label>
+                    <select id="filterFacility" class="form-control"><option value="">すべて</option><option value="ホテルアマネク銀座イースト">ホテルアマネク銀座イースト</option><option value="ホテルアマネク浅草駅前">ホテルアマネク浅草駅前</option><option value="ホテルアマネク蒲田駅前">ホテルアマネク蒲田駅前</option><option value="ホテルアマネク京都河原町五条">ホテルアマネク京都河原町五条</option><option value="ホテルアマネク旭川">ホテルアマネク旭川</option><option value="アマネク別府ゆらり／アマネクイン別府">アマネク別府ゆらり／アマネクイン別府</option><option value="ホテルアマネク金沢">ホテルアマネク金沢</option><option value="ホテルアマネク新宿歌舞伎町">ホテルアマネク新宿歌舞伎町</option><option value="ホテルアマネク飛騨高山">ホテルアマネク飛騨高山</option><option value="ホテルアマネク浅草桜橋">ホテルアマネク浅草桜橋</option><option value="ホテルアマネク大阪なんば">ホテルアマネク大阪なんば</option><option value="ホテルアマネク熊本">ホテルアマネク熊本</option></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;flex:1;min-width:200px;">
+                    <label class="form-label" for="filterText">キーワード</label>
+                    <input type="text" id="filterText" class="form-control" placeholder="スポット名・訪問者名など" />
+                </div>
+                <button class="btn-secondary" id="csvBtn" style="height:42px;">CSV出力</button>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <span class="table-title">レポート一覧</span>
+                    <span id="reportCount" class="badge">0</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width:110px;">訪問日</th>
+                                <th>スポット名</th>
+                                <th>所属施設</th>
+                                <th>訪問者</th>
+                                <th style="width:80px;">公開</th>
+                                <th style="width:130px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 入力モーダル -->
+    <div id="reportModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:760px;width:94vw;max-height:90vh;display:flex;flex-direction:column;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="reportModalTitle">新規レポート</h3>
+            </div>
+            <div class="modal-body" style="overflow-y:auto;">
+                <form id="reportForm">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px;">
+                        <div class="form-group">
+                            <label class="form-label" for="f_facility">所属施設 <span class="required">*</span></label>
+                            <select id="f_facility" class="form-control" required><option value="">選択してください</option><option value="ホテルアマネク銀座イースト">ホテルアマネク銀座イースト</option><option value="ホテルアマネク浅草駅前">ホテルアマネク浅草駅前</option><option value="ホテルアマネク蒲田駅前">ホテルアマネク蒲田駅前</option><option value="ホテルアマネク京都河原町五条">ホテルアマネク京都河原町五条</option><option value="ホテルアマネク旭川">ホテルアマネク旭川</option><option value="アマネク別府ゆらり／アマネクイン別府">アマネク別府ゆらり／アマネクイン別府</option><option value="ホテルアマネク金沢">ホテルアマネク金沢</option><option value="ホテルアマネク新宿歌舞伎町">ホテルアマネク新宿歌舞伎町</option><option value="ホテルアマネク飛騨高山">ホテルアマネク飛騨高山</option><option value="ホテルアマネク浅草桜橋">ホテルアマネク浅草桜橋</option><option value="ホテルアマネク大阪なんば">ホテルアマネク大阪なんば</option><option value="ホテルアマネク熊本">ホテルアマネク熊本</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_visitor_name">訪問者名 <span class="required">*</span></label>
+                            <input type="text" id="f_visitor_name" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_spot_name">スポット名 <span class="required">*</span></label>
+                            <input type="text" id="f_spot_name" class="form-control" required />
+                        </div>
+                        <div class="form-group" style="grid-column:1 / -1;">
+                            <label class="form-label" for="f_title">記事タイトル（空欄ならスポット名を表示）</label>
+                            <input type="text" id="f_title" class="form-control" placeholder="例：金沢・近江町で朝ごはんを食べるなら" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_visit_date">訪問日 <span class="required">*</span></label>
+                            <input type="date" id="f_visit_date" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_url">Googleマップ・公式URL</label>
+                            <input type="url" id="f_url" class="form-control" placeholder="https://" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_card_id">紐づけるカード（任意）</label>
+                            <select id="f_card_id" class="form-control"><option value="">なし</option></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_image">メイン写真（1枚・自動で圧縮されます）</label>
+                        <input type="file" id="f_image" class="form-control" accept="image/*" />
+                        <div id="imagePreviewWrap" style="display:none;margin-top:8px;align-items:flex-end;gap:12px;">
+                            <img id="imagePreview" alt="" style="max-width:240px;max-height:160px;border-radius:10px;object-fit:cover;border:1px solid var(--border,#E5E4E1);" />
+                            <button type="button" class="action-btn danger" id="imageRemoveBtn">写真を外す</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_summary">■ひとことで紹介</label>
+                        <textarea id="f_summary" class="form-control" rows="3" placeholder="どんな体験ができ、どんなお客様に勧めたい場所ですか？1～2文で。"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_reason">■選んだ理由</label>
+                        <textarea id="f_reason" class="form-control" rows="3" placeholder="どんなお客様の希望や質問に応えたくて選びましたか？"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_ordered">■注文した料理や体験した内容</label>
+                        <textarea id="f_ordered" class="form-control" rows="3" placeholder=""></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_highlights">■特によかったこと・その具体的な場面</label>
+                        <textarea id="f_highlights" class="form-control" rows="3" placeholder=""></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_findings">■訪問して気づいたこと</label>
+                        <textarea id="f_findings" class="form-control" rows="3" placeholder="想像と違ったことなど"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_recommended_for">■こんな方におすすめ</label>
+                        <textarea id="f_recommended_for" class="form-control" rows="3" placeholder="お客様の希望や利用場面と、おすすめする理由"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_tips">■これから訪問する人へ伝えたいこと</label>
+                        <textarea id="f_tips" class="form-control" rows="3" placeholder="おすすめメニュー、空いている時間、注文のコツなど"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_interaction">■街やお店の方とのやりとり【任意】</label>
+                        <textarea id="f_interaction" class="form-control" rows="3" placeholder="教えてもらったこだわり、印象に残った会話など"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_front_comment">■フロントでのおすすめの一言</label>
+                        <textarea id="f_front_comment" class="form-control" rows="3" placeholder="目の前のお客様に紹介するつもりで一言"></textarea>
+                    </div>
+                    <label style="display:flex;gap:8px;align-items:center;font-size:0.9rem;">
+                        <input type="checkbox" id="f_is_published" checked /> 公開サイトに表示する
+                    </label>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="reportCancelBtn">キャンセル</button>
+                <button class="btn-primary" id="reportSaveBtn">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 削除確認 -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h3 class="modal-title">レポートの削除</h3></div>
+            <div class="modal-body"><p id="deleteConfirmText"></p></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="deleteCancelBtn">キャンセル</button>
+                <button class="btn-primary danger" id="deleteConfirmBtn">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="admin-account.js"></script>
+    <script src="db.js"></script>
+    <script src="image-utils.js"></script>
+    <script src="admin-reports.js"></script>
+</body>
+
+</html>
