@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>マチデル記事一覧 | AMANEK machi FAVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        .reports-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+        .reports-filter { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        .reports-filter .area-select { flex: 0 1 260px; }
+        .reports-filter .search-box { flex: 1 1 220px; }
+        .reports-count { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px; }
+        .article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .article-card {
+            display: flex; flex-direction: column; text-decoration: none; color: inherit;
+            background: var(--bg-white); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+            transition: box-shadow var(--transition), transform var(--transition);
+        }
+        .article-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); }
+        .article-thumb { aspect-ratio: 4 / 3; background: var(--bg-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .article-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+        .article-card:hover .article-thumb img { transform: scale(1.04); }
+        .article-thumb .no-img { font-size: 2rem; color: var(--text-muted); }
+        .article-info { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .article-meta { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.04em; }
+        .article-title { font-size: 1.02rem; font-weight: 700; line-height: 1.5; }
+        .article-summary { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .article-spot { margin-top: auto; font-size: 0.78rem; color: var(--text-secondary); }
+        .reports-empty { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 48px 0; }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><img src="assets/logo.jpg" alt="AMANEK machi FAVE" /></span>
+                <span class="logo-text">AMANEK machi FAVE</span>
+            </a>
+            <nav class="header-nav">
+                <a href="index.html" class="nav-link">カード一覧</a>
+                <a href="reports.html" class="nav-link active">マチデル記事一覧</a>
+                <a href="map.html" class="nav-link">地図で見る</a>
+            </nav>
+            <button class="hamburger" id="hamburgerBtn" aria-label="メニューを開く">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-nav" id="mobileNav">
+            <a href="index.html" class="nav-link">カード一覧</a>
+            <a href="reports.html" class="nav-link active">マチデル記事一覧</a>
+            <a href="map.html" class="nav-link">地図で見る</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1 class="hero-title" style="font-size:1.4rem;">マチデル記事一覧</h1>
+        <p class="hero-sub" style="font-size:0.85rem;color:var(--text-secondary);margin-top:6px;">ホテルスタッフが実際に街へ出て見つけた、とっておきの体験</p>
+    </section>
+
+    <main class="reports-wrap">
+        <div class="reports-filter">
+            <select class="area-select" id="facilitySelect" aria-label="施設で絞り込み">
+                <option value="">すべての施設</option>
+            </select>
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input type="text" id="reportSearch" class="search-input" placeholder="記事・スポット名で検索…" />
+            </div>
+        </div>
+        <p class="reports-count" id="reportsCount"></p>
+        <div class="article-grid" id="reportList">
+            <p class="reports-empty">読み込み中…</p>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin/supabase-config.js"></script>
+    <script src="reports-app.js"></script>
+</body>
+
+</html>
