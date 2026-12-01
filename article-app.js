@@ -3,7 +3,7 @@
  * お客様向けのため、訪問者名・選んだ理由などの社内向け項目は取得しない。
  */
 (function () {
-    const COLUMNS = 'id,facility,spot_name,title,image_url,visit_date,url,summary,ordered,highlights,findings,recommended_for,tips,interaction';
+    const COLUMNS = 'id,facility,spot_name,title,image_url,visit_date,url,summary,ordered,highlights,findings,recommended_for,tips,interaction,card_id';
     const SECTIONS = [
         ['ordered', '注文した料理・体験したこと'],
         ['highlights', '特によかったこと'],
@@ -44,6 +44,7 @@
             ${body}
             ${r.front_comment ? `<div class="article-front"><b>フロントスタッフからひとこと</b>${esc(r.front_comment)}</div>` : ''}
             ${url ? `<a class="article-link" href="${esc(url)}" target="_blank" rel="noopener">📍 地図・公式サイトを見る</a>` : ''}
+            ${r.card_id ? `<a class="article-link" style="margin-left:8px;background:#fff;color:var(--primary);border:1px solid var(--primary);" href="index.html?card=${encodeURIComponent(r.card_id)}">🃏 machicaカードを見る</a>` : ''}
         `;
     }
 
