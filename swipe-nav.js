@@ -1,8 +1,8 @@
 /**
- * ゲスト画面 → ARスキャン画面へのスワイプナビゲーション
+ * ゲスト画面 → マチデルレポート画面へのスワイプナビゲーション
  *
  * カード一覧 (index.html) で右→左に横スワイプすると、スライドアニメーション付きで
- * ARスキャン画面 (ar.html) に切り替わる。タッチ端末のみ有効。
+ * レポート画面 (reports.html) に切り替わる。タッチ端末のみ有効。
  *
  * 誤発動ガード:
  *  - カード詳細モーダル (#modalOverlay.open) 表示中は無効
@@ -37,7 +37,7 @@
 
     function goToAR() {
         document.body.classList.add('page-swipe-out');
-        setTimeout(() => { window.location.href = 'ar.html'; }, 240);
+        setTimeout(() => { window.location.href = 'reports.html'; }, 240);
     }
 
     document.addEventListener('touchstart', (e) => {
@@ -64,11 +64,11 @@
         }
     }, { passive: true });
 
-    // ARスキャンへの導線ヒント (タップでも遷移できる)
+    // レポート画面への導線ヒント (タップでも遷移できる)
     const hint = document.createElement('button');
     hint.className = 'ar-swipe-hint';
     hint.type = 'button';
-    hint.innerHTML = '<span class="ar-swipe-hint-arrow">◀</span> スワイプでARスキャン <span style="font-size:1.05em;">📷</span>';
+    hint.innerHTML = '<span class="ar-swipe-hint-arrow">◀</span> スワイプでマチデル記事へ <span style="font-size:1.05em;">📝</span>';
     hint.addEventListener('click', goToAR);
     document.body.appendChild(hint);
 })();
