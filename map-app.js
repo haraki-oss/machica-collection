@@ -73,7 +73,7 @@ function buildMarkerHtml(cat) {
 async function loadCardsOnMap() {
     // Leaflet 初期化（ズームコントロールは右下に再配置）
     // 表示範囲を日本周辺に限定（海外のスポットは現状なし）
-    const JAPAN_BOUNDS = L.latLngBounds([20.0, 122.0], [46.5, 154.0]);
+    const JAPAN_BOUNDS = L.latLngBounds([20.0, 120.0], [50.0, 156.0]);
     const map = L.map('map', {
         zoomControl: false,
         attributionControl: true,
