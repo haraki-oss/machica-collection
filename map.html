@@ -157,8 +157,8 @@
             background: var(--bg-soft) !important;
         }
 
-        /* 地図タイルをモノトーンに */
-        .machica-tiles { filter: grayscale(1) contrast(0.9) brightness(1.05); }
+        /* 地図タイルを淡いカラーに（黒いピンが目立つよう彩度を抑える） */
+        .machica-tiles { filter: saturate(0.55) brightness(1.05) contrast(0.95); }
 
         /* タイル attribution */
         .leaflet-control-attribution {
