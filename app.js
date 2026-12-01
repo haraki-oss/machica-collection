@@ -371,6 +371,10 @@ function bindEvents() {
     document.getElementById('areaSelect')?.addEventListener('change', (e) => {
         state.area = e.target.value;
         syncAreaToUrl();
+        // エリアに合わせてスタッフ候補を絞り直す（該当しないスタッフ選択は解除）
+        const prevStaff = state.staff;
+        populateStaffFilter();
+        if (prevStaff !== state.staff) syncStaffToUrl();
         applyFilters();
     });
 
@@ -754,9 +758,10 @@ function populateStaffFilter() {
     const select = document.getElementById('staffSelect');
     if (!select) return;
 
-    // 全カードの recommended_by からユニークなスタッフ名を抽出
+    // 選択中エリアのカードの recommended_by からユニークなスタッフ名を抽出
+    // （エリア未選択時は全カード）
     const staffSet = new Set();
-    state.cards.forEach(c => {
+    state.cards.filter(c => !state.area || state.area === 'all' || c.area === state.area).forEach(c => {
         const name = (c.recommended_by || '').trim();
         if (name) staffSet.add(name);
     });
