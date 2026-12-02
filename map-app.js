@@ -70,6 +70,47 @@ function buildMarkerHtml(cat) {
     `;
 }
 
+// エリア選択バー：ボタンを押すとその地域へズーム
+const MAP_REGIONS = [
+    { name: '全国',   center: [37.5, 137.5], zoom: 5 },
+    { name: '北海道', bounds: [[41.3, 139.3], [45.6, 145.9]] },
+    { name: '東北',   bounds: [[36.8, 139.0], [41.6, 142.1]] },
+    { name: '関東',   bounds: [[35.4, 139.4], [35.85, 139.95]] },
+    { name: '北陸',   bounds: [[36.3, 136.4], [36.8, 136.9]] },
+    { name: '中部',   bounds: [[35.9, 136.9], [36.4, 137.6]] },
+    { name: '関西',   bounds: [[34.55, 135.3], [35.15, 135.9]] },
+    { name: '九州',   bounds: [[32.6, 130.5], [33.5, 131.7]] },
+];
+function addRegionBar(map) {
+    const style = document.createElement('style');
+    style.textContent = `
+    .region-bar { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 1000;
+        display: flex; gap: 6px; padding: 6px; max-width: calc(100% - 32px); overflow-x: auto;
+        background: rgba(255,255,255,.92); border-radius: 999px; box-shadow: 0 4px 16px rgba(30,27,25,.12);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); scrollbar-width: none; }
+    .region-bar::-webkit-scrollbar { display: none; }
+    .region-btn { flex: 0 0 auto; border: 0; background: transparent; padding: 7px 14px; border-radius: 999px;
+        font-size: .82rem; color: #5A5854; cursor: pointer; font-family: inherit; transition: background .2s, color .2s; }
+    .region-btn:hover { background: #F4F4F2; }
+    .region-btn.active { background: #1E1B19; color: #fff; }`;
+    document.head.appendChild(style);
+    const bar = document.createElement('div');
+    bar.className = 'region-bar';
+    bar.innerHTML = MAP_REGIONS.map((r, i) =>
+        `<button class="region-btn${i === 0 ? ' active' : ''}" data-i="${i}">${r.name}</button>`).join('');
+    L.DomEvent.disableClickPropagation(bar);
+    L.DomEvent.disableScrollPropagation(bar);
+    document.body.appendChild(bar);
+    bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.region-btn');
+        if (!btn) return;
+        bar.querySelectorAll('.region-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const r = MAP_REGIONS[+btn.dataset.i];
+        if (r.bounds) map.flyToBounds(r.bounds, { duration: 0.8, padding: [20, 20] });
+        else map.flyTo(r.center, r.zoom, { duration: 0.8 });
+    });
+}
+
 async function loadCardsOnMap() {
     // Leaflet 初期化（ズームコントロールは右下に再配置）
     // 表示範囲を日本周辺に限定（海外のスポットは現状なし）
@@ -83,6 +124,7 @@ async function loadCardsOnMap() {
     }).setView([37.5, 137.5], 5);
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
+    addRegionBar(map);
 
     // OpenStreetMap 標準タイル（CARTO は API キー必須になったため切り替え）
     // モノトーンの見た目は map.html の CSS (.machica-tiles) でグレースケール化して維持
