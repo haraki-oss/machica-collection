@@ -98,7 +98,7 @@ const MAP_REGIONS = [
 function addRegionBar(map) {
     const style = document.createElement('style');
     style.textContent = `
-    .region-wrap { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 1000;
+    .region-wrap { position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 900;
         display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100% - 32px); }
     .region-bar { display: flex; gap: 6px; padding: 6px; max-width: 100%; overflow-x: auto;
         background: rgba(255,255,255,.92); border-radius: 999px; box-shadow: 0 4px 16px rgba(30,27,25,.12);
