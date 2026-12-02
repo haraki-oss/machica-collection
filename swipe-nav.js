@@ -1,8 +1,8 @@
 /**
- * ゲスト画面 → マチデルレポート画面へのスワイプナビゲーション
+ * ゲスト画面 ↔ マチデルレポート画面のスワイプナビゲーション
  *
- * カード一覧 (index.html) で右→左に横スワイプすると、スライドアニメーション付きで
- * レポート画面 (reports.html) に切り替わる。タッチ端末のみ有効。
+ * カード一覧 (index.html) で右→左に横スワイプするとレポート画面 (reports.html) へ。
+ * レポート画面では左→右スワイプでカード一覧へ戻る。タッチ端末のみ有効。
  *
  * 誤発動ガード:
  *  - カード詳細モーダル (#modalOverlay.open) 表示中は無効
@@ -35,9 +35,21 @@
         return false;
     }
 
+    // 記事一覧 (reports.html) では逆方向: 左→右スワイプでカード一覧へ戻る
+    const onReports = /reports(\.html)?\/?$/.test(location.pathname);
+    const DIR = onReports ? 1 : -1;
+    const TARGET = onReports ? 'index.html' : 'reports.html';
+    if (onReports) {
+        const st = document.createElement('style');
+        st.textContent = `body.page-swipe-out-right { transition: transform .28s ease, opacity .28s ease; transform: translateX(8%); opacity: .25; }
+            .ar-swipe-hint.is-back { right: auto; left: 16px; }
+            .ar-swipe-hint.is-back .ar-swipe-hint-arrow { animation-direction: reverse; }`;
+        document.head.appendChild(st);
+    }
+
     function goToAR() {
-        document.body.classList.add('page-swipe-out');
-        setTimeout(() => { window.location.href = 'reports.html'; }, 240);
+        document.body.classList.add(onReports ? 'page-swipe-out-right' : 'page-swipe-out');
+        setTimeout(() => { window.location.href = TARGET; }, 240);
     }
 
     document.addEventListener('touchstart', (e) => {
@@ -59,16 +71,19 @@
         const dx = t.clientX - startX;
         const dy = t.clientY - startY;
         const dt = Date.now() - startTime;
-        if (dt <= MAX_MS && dx <= -MIN_X && Math.abs(dy) <= MAX_Y && Math.abs(dx) > Math.abs(dy) * 2) {
+        if (dt <= MAX_MS && dx * DIR >= MIN_X && Math.abs(dy) <= MAX_Y && Math.abs(dx) > Math.abs(dy) * 2) {
             goToAR();
         }
     }, { passive: true });
 
-    // レポート画面への導線ヒント (タップでも遷移できる)
+    // 導線ヒント (タップでも遷移できる)
     const hint = document.createElement('button');
     hint.className = 'ar-swipe-hint';
     hint.type = 'button';
-    hint.innerHTML = '<span class="ar-swipe-hint-arrow">◀</span> スワイプでマチデル記事へ <span style="font-size:1.05em;">📝</span>';
+    if (onReports) hint.classList.add('is-back');
+    hint.innerHTML = onReports
+        ? '<span style="font-size:1.05em;">🃏</span> スワイプでmachicaへ <span class="ar-swipe-hint-arrow">▶</span>'
+        : '<span class="ar-swipe-hint-arrow">◀</span> スワイプでマチデル記事へ <span style="font-size:1.05em;">📝</span>';
     hint.addEventListener('click', goToAR);
     document.body.appendChild(hint);
 })();
