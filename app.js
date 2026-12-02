@@ -968,7 +968,8 @@ function applyFilters() {
 
     state.filtered = state.cards.filter(card => {
         if (likedSet && !likedSet.has(String(card.id))) return false;
-        const matchKeyword = !kw || card.title.toLowerCase().includes(kw) || card.description.toLowerCase().includes(kw);
+        const matchKeyword = !kw || card.title.toLowerCase().includes(kw) || card.description.toLowerCase().includes(kw)
+            || getCardTags(card).some(t => (t.name || '').toLowerCase().includes(kw));
         const matchGenre = state.genre === 'all' || card.category_id == state.genre;
         const matchArea = state.area === 'all' || card.area === state.area;
         const matchStaff = state.staff === 'all' || (card.recommended_by || '').trim() === state.staff;
