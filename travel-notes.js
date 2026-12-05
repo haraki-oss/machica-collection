@@ -84,9 +84,12 @@ async function buildFacilitySelect(selected){
  const sel=$('tnFacility');
  if(!sel)return;
  if(!selected&&list.length===1)selected=list[0]; // 施設が1つだけならその施設を選択状態で表示
- sel.innerHTML='<option value="">すべての施設</option>'+list.map(f=>`<option${f===selected?' selected':''}>${f.replace(/[&<>"]/g,'')}</option>`).join('');
+ sel.innerHTML='<option value="">すべての施設</option>'+list.map(f=>`<option value="${f.replace(/[&<>"]/g,'')}"${f===selected?' selected':''}>${tnHotelName(f).replace(/[&<>"]/g,'')}</option>`).join('');
  sel.onchange=()=>{const u=new URL(location.href);if(sel.value)u.searchParams.set('facility',sel.value);else u.searchParams.delete('facility');location.href=u.toString();};
 }
-// フッターに表示中ページの施設名を出す
-const _tnRender=render;render=function(){_tnRender();const p=pages[current];if(p)$('footlabel').textContent=(p.facility||'')+' · 旅の記録';};
+// 施設の短い名前 → ホテル名（未登録の名前はそのまま表示）
+const TN_HOTELS={'金沢':'ホテルアマネク金沢','銀座':'ホテルアマネク銀座イースト','浅草':'ホテルアマネク浅草駅前','浅草桜橋':'ホテルアマネク浅草桜橋','蒲田':'ホテルアマネク蒲田駅前','新宿':'ホテルアマネク新宿歌舞伎町','京都':'ホテルアマネク京都河原町五条','大阪なんば':'ホテルアマネク大阪なんば','飛騨高山':'ホテルアマネク飛騨高山','旭川':'ホテルアマネク旭川','別府':'アマネク別府ゆらり','熊本':'ホテルアマネク熊本'};
+function tnHotelName(f){return TN_HOTELS[f]||f||'';}
+// 表示中ページの施設名を見出し・ヘッダー・フッターに出す
+const _tnRender=render;render=function(){_tnRender();const p=pages[current];if(p){const hotel=tnHotelName(p.facility);$('footlabel').textContent=hotel+' · 旅の記録';const eb=document.querySelector('.eyebrow');if(eb)eb.textContent=hotel+' の旅ノート';const hp=document.querySelector('header p');if(hp)hp.textContent=hotel+'の旅ノートに集まった、旅人たちの声。';}};
 addEventListener('resize',fitScene);fitScene();loadPages();
