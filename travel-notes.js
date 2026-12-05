@@ -22,8 +22,8 @@ async function loadPages(){
  await (document.fonts?document.fonts.ready:Promise.resolve());
  busy=true;arrangeVoices();await rise();busy=false;
 }
-let sceneScale=1,PORTRAIT=false; // スマホ縦向きは 720×1280（9:16）の画面で組んで等倍縮小
-function fitScene(){const wasPortrait=PORTRAIT;PORTRAIT=innerHeight>innerWidth&&innerWidth<900;document.querySelector('.app').classList.toggle('portrait',PORTRAIT);sceneScale=PORTRAIT?Math.min(innerWidth/720,innerHeight/1280):Math.min(innerWidth/1440,innerHeight/810);document.documentElement.style.setProperty('--scene-scale',sceneScale);if(wasPortrait!==PORTRAIT&&pages.length&&!busy){paintScenery(pages[current]);arrangeVoices();}}
+let sceneScale=1,PORTRAIT=false; // スマホ縦向きは 720×1500の画面で組んで等倍縮小
+function fitScene(){const wasPortrait=PORTRAIT;PORTRAIT=innerHeight>innerWidth&&innerWidth<900;document.querySelector('.app').classList.toggle('portrait',PORTRAIT);sceneScale=PORTRAIT?Math.min(innerWidth/720,innerHeight/1500):Math.min(innerWidth/1440,innerHeight/810);document.documentElement.style.setProperty('--scene-scale',sceneScale);if(wasPortrait!==PORTRAIT&&pages.length&&!busy){paintScenery(pages[current]);arrangeVoices();}}
 function arrangeVoices(){
  const area=$('voices'),els=[...area.children],W=area.clientWidth,H=area.clientHeight;
  // Short answers become big voices; the others retain varied, legible sizes.
@@ -68,7 +68,7 @@ function arrangeVoices(){
 // 背景イラスト（0〜5: illustrations.png / 6〜11: more-illustrations.png）。ページで未指定なら標準セット
 function paintScenery(p){
  const motifs=(Array.isArray(p.scenery)&&p.scenery.length?p.scenery:[0,1,6,3,8,7]).slice(0,6);
- const locations=PORTRAIT?[[-60,250,300,.2],[470,300,290,.19],[-50,700,290,.19],[480,690,290,.21],[250,470,230,.14],[230,1060,220,.13]]:[[-30,230,365,.2],[1080,235,330,.19],[18,500,310,.19],[1048,500,325,.21],[797,288,245,.14],[438,275,230,.13]];
+ const locations=PORTRAIT?[[-60,260,300,.2],[470,320,290,.19],[-50,760,290,.19],[480,740,290,.21],[250,520,230,.14],[230,1200,220,.13]]:[[-30,230,365,.2],[1080,235,330,.19],[18,500,310,.19],[1048,500,325,.21],[797,288,245,.14],[438,275,230,.13]];
  $('scenery').replaceChildren(...motifs.map((motif,i)=>{const e=document.createElement('span');e.className='scenery-art';const [x,y,w,o]=locations[i];const tile=motif%6;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${w}px;--wash:${o};animation-delay:${i*90}ms;background-image:url('${TN_SHEETS[motif>=6?1:0]}');background-position:${tile%3*50}% ${Math.floor(tile/3)*100}%;`;return e;}));
 }
 function cancelAnimations(){animations.forEach(a=>a.cancel());animations=[];}
