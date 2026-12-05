@@ -23,7 +23,9 @@ async function load() {
     const facilities = [...new Set(rows.map(r => r.facility))];
     const cur = $('filterFacility').value;
     $('filterFacility').innerHTML = '<option value="">すべて</option>' + facilities.map(f => `<option${f === cur ? ' selected' : ''}>${esc(f)}</option>`).join('');
-    $('facilityList').innerHTML = facilities.map(f => `<option value="${esc(f)}">`).join('');
+    // 施設の候補（既存ページの施設＋全施設）。入力欄で選ぶか、新しい名前をそのまま入力
+    const PRESET = ['金沢', '銀座', '浅草', '浅草桜橋', '蒲田', '新宿', '京都', '大阪なんば', '飛騨高山', '旭川', '別府', '熊本'];
+    $('facilityList').innerHTML = [...new Set([...facilities, ...PRESET])].map(f => `<option value="${esc(f)}">`).join('');
     render();
 }
 
