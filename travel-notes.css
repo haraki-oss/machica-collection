@@ -65,3 +65,7 @@ html,body{width:100%;height:100%;overflow:hidden}body{display:grid;place-items:c
 /* 施設の切り替え */
 .tn-facility{position:absolute;right:48px;top:72px;z-index:3;font:inherit;font-size:13px;letter-spacing:.06em;color:#292a27;background:#fffef9;border:1px solid #cfc9bb;border-radius:999px;padding:6px 30px 6px 14px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#777267 50%),linear-gradient(135deg,#777267 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
 .app.portrait .tn-facility{right:36px;top:44px;font-size:16px}
+
+/* 施設名の見出し */
+.app .eyebrow{font-family:'Klee One',serif;font-size:15px;letter-spacing:.18em;color:#a76f53;margin-bottom:6px}
+.app.portrait .eyebrow{font-size:18px}
