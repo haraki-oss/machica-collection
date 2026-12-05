@@ -83,7 +83,7 @@ async function buildFacilitySelect(selected){
  const list=[...new Set((data||[]).map(r=>r.facility))];
  const sel=$('tnFacility');
  if(!sel)return;
- if(list.length<2&&!selected){sel.style.display='none';return;}
+ if(!selected&&list.length===1)selected=list[0]; // 施設が1つだけならその施設を選択状態で表示
  sel.innerHTML='<option value="">すべての施設</option>'+list.map(f=>`<option${f===selected?' selected':''}>${f.replace(/[&<>"]/g,'')}</option>`).join('');
  sel.onchange=()=>{const u=new URL(location.href);if(sel.value)u.searchParams.set('facility',sel.value);else u.searchParams.delete('facility');location.href=u.toString();};
 }
