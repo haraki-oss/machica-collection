@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>旅ノート | machica Admin</title>
+    <link rel="stylesheet" href="admin.css" />
+    <script src="auth.js"></script>
+    <style>
+        .tn-thumb { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border, #E5E4E1); background: #F4F4F2; display: block; }
+        .tn-q { font-weight: 600; }
+        .tn-sub { font-size: .78rem; color: var(--text-muted, #A1A3A0); }
+        .tn-order { display: flex; gap: 4px; }
+        .tn-order button { padding: 4px 8px; }
+        .tn-scenery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+        .tn-scenery label { position: relative; cursor: pointer; border: 2px solid transparent; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background-size: 300% 200%; background-color: #faf8f2; }
+        .tn-scenery input { position: absolute; top: 6px; left: 6px; }
+        .tn-scenery label.on { border-color: #1E1B19; }
+        .tn-hint { font-size: .78rem; color: var(--text-muted, #A1A3A0); margin-top: 4px; line-height: 1.6; }
+        #f_answers { font-family: inherit; line-height: 1.7; }
+    </style>
+</head>
+
+<body>
+    <aside class="admin-sidebar">
+        <div class="sidebar-logo">
+            <span>🗾</span>
+            <span>machica</span>
+            <span style="font-size:0.7rem;font-weight:500;color:#A1A3A0;margin-left:auto;">Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="sidebar-section-label">メニュー</p>
+            <a href="index.html" class="sidebar-link">📊 ダッシュボード</a>
+            <a href="cards.html" class="sidebar-link">🃏 カード管理</a>
+            <a href="cards-new.html" class="sidebar-link">➕ カード登録</a>
+            <a href="categories.html" class="sidebar-link">🏷️ カテゴリー管理</a>
+            <a href="tags.html" class="sidebar-link">🔖 タグ管理</a>
+            <a href="areas.html" class="sidebar-link">🌐 エリア管理</a>
+            <a href="reports.html" class="sidebar-link">📝 マチデルレポート</a>
+            <a href="travel-notes.html" class="sidebar-link active">📓 旅ノート</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="../travel-notes.html" target="_blank">📓 旅ノートを見る</a>
+            <a href="../index.html">🌐 公開サイトを見る</a>
+        </div>
+    </aside>
+
+    <div class="admin-content">
+        <header class="admin-topbar">
+            <span class="topbar-title">旅ノート</span>
+        </header>
+
+        <main class="admin-main">
+            <div class="page-header">
+                <div class="page-header-text">
+                    <h1>旅ノート</h1>
+                    <p>ホテルの旅ノートを1ページ（質問1つ＝見開き1枚）ずつ管理します。「公開」のページが公開サイトの「旅ノート」に表示されます。並び順は ↑↓ で変えられます。</p>
+                </div>
+                <button class="btn-primary" id="newBtn">➕ ページを追加</button>
+            </div>
+
+            <div class="form-card" style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="form-group" style="margin-bottom:0;min-width:180px;">
+                    <label class="form-label" for="filterFacility">施設</label>
+                    <select id="filterFacility" class="form-control"><option value="">すべて</option></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;flex:1;min-width:200px;">
+                    <label class="form-label" for="filterText">キーワード</label>
+                    <input type="text" id="filterText" class="form-control" placeholder="質問・回答で検索" />
+                </div>
+            </div>
+
+            <div class="table-section">
+                <div class="table-header">
+                    <span class="table-title">ページ一覧</span>
+                    <span id="count" class="badge">0</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width:60px;">順</th>
+                                <th style="width:110px;">原本</th>
+                                <th>質問</th>
+                                <th style="width:80px;">施設</th>
+                                <th style="width:70px;">回答</th>
+                                <th style="width:60px;">公開</th>
+                                <th style="width:220px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">読み込み中…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:820px;width:94vw;max-height:92vh;display:flex;flex-direction:column;">
+            <div class="modal-header"><h3 class="modal-title" id="modalTitle">ページの編集</h3></div>
+            <div class="modal-body" style="overflow-y:auto;">
+                <form id="editForm">
+                    <div style="display:grid;grid-template-columns:1fr 1fr 120px;gap:0 16px;">
+                        <div class="form-group">
+                            <label class="form-label" for="f_facility">施設 <span class="required">*</span></label>
+                            <input id="f_facility" class="form-control" list="facilityList" required placeholder="例：金沢" />
+                            <datalist id="facilityList"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_id">ページID</label>
+                            <input id="f_id" class="form-control" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f_sort_order">表示順</label>
+                            <input id="f_sort_order" type="number" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_q">質問（日本語） <span class="required">*</span></label>
+                        <input id="f_q" class="form-control" required placeholder="例：金沢のどこへ行きましたか？" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_en">質問（英語）</label>
+                        <input id="f_en" class="form-control" placeholder="例：Where did you visit in Kanazawa?" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_answers">回答（1行に1つ） <span id="answerCount" class="tn-sub"></span></label>
+                        <textarea id="f_answers" class="form-control" rows="12" placeholder="兄六園&#10;近江町市場&#10;Kanazawa Castle"></textarea>
+                        <p class="tn-hint">・ノートに書かれた順に並べると、その順で文字が広がります。<br>・文中で改行したいときは <code>\n</code> と書きます（例：その瞬間を共有できる\n大切な人!!!）。<br>・行の最後に <code>#番号</code>（0〜11）を付けると、その文字の後ろにイラストを添えます（例：兄六園 #0）。番号は下の背景イラストと同じです。</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">背景イラスト（最大6つ・選ばなければ標準の組み合わせ）</label>
+                        <div class="tn-scenery" id="sceneryPicker"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="f_image">原本（ノートの見開き写真）</label>
+                        <input type="file" id="f_image" class="form-control" accept="image/*" />
+                        <p class="tn-hint">掲載しない書き込み（悪口・個人情報など）は、写真の段階で隠してからアップロードしてください。画面上で覆うのではなく、画像そのものから消しておく必要があります。</p>
+                        <div id="imagePreviewWrap" style="display:none;margin-top:8px;">
+                            <img id="imagePreview" alt="" style="max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--border,#E5E4E1);" />
+                        </div>
+                    </div>
+                    <label style="display:flex;gap:8px;align-items:center;font-size:0.9rem;">
+                        <input type="checkbox" id="f_is_published" checked /> 公開サイトに表示する
+                    </label>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelBtn">キャンセル</button>
+                <button class="btn-primary" id="saveBtn">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h3 class="modal-title">ページの削除</h3></div>
+            <div class="modal-body"><p id="deleteText"></p></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="deleteCancelBtn">キャンセル</button>
+                <button class="btn-primary danger" id="deleteConfirmBtn">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="admin-account.js"></script>
+    <script src="db.js"></script>
+    <script src="image-utils.js"></script>
+    <script src="admin-travel-notes.js"></script>
+</body>
+
+</html>
