@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5ef"><title>AMANEK MACHI FAVE — 旅ノート</title><meta name="description" content="旅ノートのページをめくると、お客様の言葉と旅の風景がふわっと広がります。"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="app">
+<div class="scenery" id="scenery" aria-hidden="true"></div>
+<header><a class="brand" href="./">AMANEK <span>MACHI FAVE</span></a><p>旅ノートに集まった、旅人たちの声。</p><button class="quiet" id="fullscreen" aria-label="全画面表示">全画面で見る</button></header>
+<main>
+<div class="heading" aria-live="polite"><p class="eyebrow">FROM OUR GUESTS’ TRAVEL NOTEBOOK</p><h1 id="question"></h1><p class="translation" id="translation"></p></div>
+<section class="voices" id="voices" aria-label="お客様の回答"></section>
+<section class="book-area" aria-label="旅ノートのページ操作">
+<p class="book-caption">ノートのひとことが、街へひろがる。</p>
+<div class="book-row"><button class="turn" id="prev" aria-label="前のページ">前のページ</button>
+<div class="book-wrap" id="bookWrap"><button class="book" id="book" aria-label="原本を大きく見る"><span class="scan-frame"><img id="scan" alt="実際にお客様が書き込んだ旅ノートの見開き" draggable="false"></span><span class="page-curl"></span></button><div class="flipping" id="flipping" aria-hidden="true"></div></div>
+<button class="turn" id="next" aria-label="次のページ">次のページ</button></div>
+<div class="underbook"><button class="quiet" id="source">原本を大きく見る</button><span>左右のボタン・スワイプでページをめくる</span><button class="quiet" id="replay">もう一度、ひろげる</button></div>
+</section>
+</main>
+<footer><span class="footlabel">KANAZAWA · 旅の記録</span><nav class="pagination" id="pagination" aria-label="質問を選ぶ"></nav><span id="counter"></span></footer>
+</div>
+<dialog id="sourceDialog"><button class="close" id="close" aria-label="閉じる">閉じる ×</button><div class="source-frame"><img id="sourceImage" alt="旅ノートの書き込み"></div><p>お客様が書き込んだ旅ノートです。館内での掲載に合わせ、一部の書き込みを省略しています。</p></dialog>
+<script src="new-pages.js"></script><script src="app.js"></script>
+</body></html>
