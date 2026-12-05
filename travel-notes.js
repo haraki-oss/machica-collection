@@ -8,7 +8,7 @@ const TN_ASSET_BASE = SUPABASE_URL + '/storage/v1/object/public/images/travel-no
 const TN_SHEETS = [TN_ASSET_BASE + 'illustrations.png', TN_ASSET_BASE + 'more-illustrations.png'];
 document.documentElement.style.setProperty('--tn-sheet1', `url('${TN_SHEETS[0]}')`);
 let pages = [];
-const $=id=>document.getElementById(id);let current=0,busy=false;let animations=[];const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const $=id=>document.getElementById(id);let current=0,busy=false;let animations=[];const reduce={matches:new URLSearchParams(location.search).get('motion')==='off'}; // OSの「アニメーションを減らす」設定に関わらず動かす（?motion=off で停止）
 
 async function loadPages(){
  const facility=new URLSearchParams(location.search).get('facility');
