@@ -3,6 +3,8 @@
  */
 const TN_BASE = SUPABASE_URL + '/storage/v1/object/public/images/travel-notes/';
 const TN_SHEETS = [TN_BASE + 'illustrations.png', TN_BASE + 'more-illustrations.png'];
+const TN_FACILITY_SHEETS = { '旭川': [TN_BASE + 'hokkaido-illustrations.png', TN_BASE + 'hokkaido-more-illustrations.png'] };
+const tnSheets = (f) => TN_FACILITY_SHEETS[f] || TN_SHEETS;
 
 let rows = [];
 let editing = null;      // 編集中の行（新規は null）
@@ -80,7 +82,7 @@ function buildSceneryPicker(selected) {
     const sel = new Set(selected || []);
     $('sceneryPicker').innerHTML = Array.from({ length: 12 }, (_, i) => {
         const tile = i % 6;
-        return `<label class="${sel.has(i) ? 'on' : ''}" title="#${i}" style="background-image:url('${TN_SHEETS[i >= 6 ? 1 : 0]}');background-position:${tile % 3 * 50}% ${Math.floor(tile / 3) * 100}%">
+        return `<label class="${sel.has(i) ? 'on' : ''}" title="#${i}" style="background-image:url('${tnSheets($('f_facility').value.trim())[i >= 6 ? 1 : 0]}');background-position:${tile % 3 * 50}% ${Math.floor(tile / 3) * 100}%">
             <input type="checkbox" value="${i}" ${sel.has(i) ? 'checked' : ''}><span style="position:absolute;right:6px;bottom:4px;font-size:.75rem;background:#fff;padding:0 4px;border-radius:4px;">#${i}</span></label>`;
     }).join('');
     $('sceneryPicker').querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
@@ -193,6 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('filterFacility').addEventListener('change', render);
     $('filterText').addEventListener('input', render);
     $('f_answers').addEventListener('input', updateCount);
+    // 施設を変えたら背景イラストの候補もその施設用に切り替える
+    $('f_facility').addEventListener('change', () => buildSceneryPicker([...$('sceneryPicker').querySelectorAll('input:checked')].map(cb => +cb.value)));
     $('f_image').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
