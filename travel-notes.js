@@ -6,6 +6,9 @@
  */
 const TN_ASSET_BASE = SUPABASE_URL + '/storage/v1/object/public/images/travel-notes/';
 const TN_SHEETS = [TN_ASSET_BASE + 'illustrations.png', TN_ASSET_BASE + 'more-illustrations.png'];
+// 施設ごとの背景イラスト（未登録の施設は金沢用）。各シートは3列×2行・番号0〜5／6〜11
+const TN_FACILITY_SHEETS = { '旭川': [TN_ASSET_BASE + 'hokkaido-illustrations.png', TN_ASSET_BASE + 'hokkaido-more-illustrations.png'] };
+function tnSheets(f){ return TN_FACILITY_SHEETS[f] || TN_SHEETS; }
 document.documentElement.style.setProperty('--tn-sheet1', `url('${TN_SHEETS[0]}')`);
 let pages = [];
 const $=id=>document.getElementById(id);let current=0,busy=false;let animations=[];const reduce={matches:new URLSearchParams(location.search).get('motion')==='off'}; // OSの「アニメーションを減らす」設定に関わらず動かす（?motion=off で停止）
@@ -69,7 +72,7 @@ function arrangeVoices(){
 function paintScenery(p){
  const motifs=(Array.isArray(p.scenery)&&p.scenery.length?p.scenery:[0,1,6,3,8,7]).slice(0,6);
  const locations=PORTRAIT?[[-60,260,300,.2],[470,320,290,.19],[-50,760,290,.19],[480,740,290,.21],[250,520,230,.14],[230,1200,220,.13]]:[[-30,230,365,.2],[1080,235,330,.19],[18,500,310,.19],[1048,500,325,.21],[797,288,245,.14],[438,275,230,.13]];
- $('scenery').replaceChildren(...motifs.map((motif,i)=>{const e=document.createElement('span');e.className='scenery-art';const [x,y,w,o]=locations[i];const tile=motif%6;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${w}px;--wash:${o};animation-delay:${i*90}ms;background-image:url('${TN_SHEETS[motif>=6?1:0]}');background-position:${tile%3*50}% ${Math.floor(tile/3)*100}%;`;return e;}));
+ $('scenery').replaceChildren(...motifs.map((motif,i)=>{const e=document.createElement('span');e.className='scenery-art';const [x,y,w,o]=locations[i];const tile=motif%6;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${w}px;--wash:${o};animation-delay:${i*90}ms;background-image:url('${tnSheets(p.facility)[motif>=6?1:0]}');background-position:${tile%3*50}% ${Math.floor(tile/3)*100}%;`;return e;}));
 }
 function cancelAnimations(){animations.forEach(a=>a.cancel());animations=[];}
 function render(){const p=pages[current];paintScenery(p);$('question').textContent=p.q;$('question').style.fontSize=(p.q.length>25?32:p.q.length>20?38:46)+'px';$('translation').textContent=p.en;$('scan').src=p.image_url||'';$('sourceImage').src=$('scan').src;$('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0');$('prev').disabled=current===0;$('next').disabled=current===pages.length-1;$('book').setAttribute('aria-label','原本を大きく見る');$('voices').replaceChildren();let jp=0,en=0;p.a.forEach(([t,art,crop],i)=>{const el=document.createElement('div');el.className='voice'+(i%4===1?' paper':'')+(art!==null?' has-art':'')+(/^[A-Za-z]/.test(t)?' latin':'');el.classList.add(/^[A-Za-z]/.test(t)?'en-'+(en++%5):'jp-'+(jp++%5));const r=[-9,5,-4,10,-6,2,-2,7][i%8];el.style.setProperty("--r",r+"deg");if(art!==null){const a=document.createElement('span');a.className='voice-art';a.style.backgroundPosition=`${(art%3)*50}% ${Math.floor(art/3)*100}%`;a.setAttribute('aria-hidden','true');el.append(a);}if(Array.isArray(crop)&&crop.length===4&&p.image_url){const [x,y,w,h]=crop;const d=document.createElement('span');d.className='voice-art';d.style.backgroundImage=`url('${p.image_url}')`;d.style.backgroundSize=`${10000/w}% ${10000/h}%`;d.style.backgroundPosition=`${x/(100-w)*100}% ${y/(100-h)*100}%`;d.style.opacity='.4';d.setAttribute('aria-hidden','true');el.prepend(d);}const word=document.createElement('span');word.className='word';word.textContent=t;el.append(word);$('voices').append(el);});arrangeVoices();$('pagination').replaceChildren(...pages.map((p,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',p.q);b.setAttribute('aria-current',String(i===current));b.onclick=()=>go(i);return b;}));}
@@ -91,5 +94,5 @@ async function buildFacilitySelect(selected){
 const TN_HOTELS={'金沢':'ホテルアマネク金沢','銀座':'ホテルアマネク銀座イースト','浅草':'ホテルアマネク浅草駅前','浅草桜橋':'ホテルアマネク浅草桜橋','蒲田':'ホテルアマネク蒲田駅前','新宿':'ホテルアマネク新宿歌舞伎町','京都':'ホテルアマネク京都河原町五条','大阪なんば':'ホテルアマネク大阪なんば','飛騨高山':'ホテルアマネク飛騨高山','旭川':'ホテルアマネク旭川','別府':'アマネク別府ゆらり','熊本':'ホテルアマネク熊本'};
 function tnHotelName(f){return TN_HOTELS[f]||f||'';}
 // 表示中ページの施設名を見出し・ヘッダー・フッターに出す
-const _tnRender=render;render=function(){_tnRender();const p=pages[current];if(p){const hotel=tnHotelName(p.facility);$('footlabel').textContent=hotel+' · 旅の記録';const eb=document.querySelector('.eyebrow');if(eb)eb.textContent=hotel+' の旅ノート';const hp=document.querySelector('header p');if(hp)hp.textContent=hotel+'の旅ノートに集まった、旅人たちの声。';}};
+const _tnRender=render;render=function(){_tnRender();const p=pages[current];if(p){document.documentElement.style.setProperty('--tn-sheet1',`url('${tnSheets(p.facility)[0]}')`);const hotel=tnHotelName(p.facility);$('footlabel').textContent=hotel+' · 旅の記録';const eb=document.querySelector('.eyebrow');if(eb)eb.textContent=hotel+' の旅ノート';const hp=document.querySelector('header p');if(hp)hp.textContent=hotel+'の旅ノートに集まった、旅人たちの声。';}};
 addEventListener('resize',fitScene);fitScene();loadPages();
